@@ -98,7 +98,7 @@ class Sessions:
 
     def __init__(self, db: Database, password_hash: str, idle: int, maximum: int):
         self.db = db
-        self.fingerprint = _digest(password_hash)  # a new password ends old sessions
+        self.fingerprint = _digest(password_hash)  # new hash at each start: restarts sign out
         self.idle = idle
         self.maximum = maximum
 

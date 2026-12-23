@@ -17,15 +17,12 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=32m
     volumes:
       - data:/data
-    secrets:
-      - admin_password_hash
-      - totp_secret
 
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
 
-    # Limits. Rootless Docker applies them only with cgroup v2 delegation (see README).
+    # Limits.
     mem_limit: 384m
     memswap_limit: 384m
     cpus: 1.0
@@ -41,6 +38,8 @@ services:
         max-file: "3"
 
     environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
+      TOTP_SECRET: ${TOTP_SECRET:-}
       BASE_PATH: ${BASE_PATH:-}
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_ALLOWED_CIDRS: ${ADMIN_ALLOWED_CIDRS:-}
@@ -59,9 +58,3 @@ networks:
 
 volumes:
   data:
-
-secrets:
-  admin_password_hash:
-    file: ./secrets/admin_password_hash
-  totp_secret:
-    file: ./secrets/totp_secret

@@ -9,50 +9,25 @@ wallpapers are in the repository.
 
 ## Install on a server
 
-Needs Docker Engine with the compose plugin, and nginx on the host. Images build on x86-64;
-all Python wheels also exist for arm64 (Raspberry Pi 64-bit), which has not been run.
+Needs Docker with the compose plugin, and nginx on the host. Images build on x86-64; all Python
+wheels also exist for arm64 (Raspberry Pi 64-bit), which has not been run.
 
-### 1. Rootless Docker (do this once)
-
-Run Docker as an ordinary user, so a container escape does not give root. On Debian, Ubuntu or
-Raspberry Pi OS with [Docker's apt repository](https://docs.docker.com/engine/install/):
+### 1. Set your values
 
 ```sh
-sudo apt-get install -y uidmap dbus-user-session docker-ce-rootless-extras docker-compose-plugin
-sudo systemctl disable --now docker.service docker.socket   # only if nothing else uses it
-sudo adduser --disabled-password bio
-sudo loginctl enable-linger bio                             # keeps containers running after logout
+cp .env.example .env    # set ADMIN_PASSWORD, BASE_PATH (e.g. /example) and TRUSTED_HOSTS (your domain)
 ```
 
-Without this, rootless Docker **silently ignores the CPU limit** (cgroup delegation):
+The port and the memory, CPU and process limits are in `docker-compose.yml`, if you want others.
+
+### 2. Start
 
 ```sh
-sudo mkdir -p /etc/systemd/system/user@.service.d
-printf '[Service]\nDelegate=cpu cpuset io memory pids\n' | sudo tee /etc/systemd/system/user@.service.d/delegate.conf
-sudo systemctl daemon-reload
+docker compose build
+docker compose up -d
 ```
 
-On a Raspberry Pi the memory controller is often off. If `grep cgroup_disable=memory /proc/cmdline`
-prints something, add `cgroup_enable=memory cgroup_memory=1` to the end of the single line in
-`/boot/firmware/cmdline.txt`, then reboot.
-
-Now log in as `bio` (over SSH, or `sudo machinectl shell bio@`, not plain `su`):
-
-```sh
-dockerd-rootless-setuptool.sh install
-echo 'export DOCKER_HOST=unix://$XDG_RUNTIME_DIR/docker.sock' >> ~/.bashrc && . ~/.bashrc
-systemctl --user enable --now docker
-docker info | grep -E 'rootless|Cgroup'     # expect: rootless, Cgroup Version: 2
-```
-
-### 2. Start the site
-
-As `bio`, clone the repository, then:
-
-```sh
-cp .env.example .env    # set BASE_PATH (e.g. /example) and TRUSTED_HOSTS (your domain)
-./scripts/setup.sh      # asks for the admin password, then builds and starts
-```
+The site now listens on `127.0.0.1:8080`.
 
 ### 3. nginx
 
@@ -66,6 +41,8 @@ The editor only opens from private addresses, so use it from home, or over a VPN
 
 | Name | Meaning |
 |---|---|
+| `ADMIN_PASSWORD` | Required, 12 characters or more. Keep it in single quotes. |
+| `TOTP_SECRET` | Optional authenticator app key, asked for at sign-in. `.env.example` shows how to make one. |
 | `BASE_PATH` | Path under the domain. Empty serves from the root. Must match nginx. |
 | `APP_PORT` | Port on 127.0.0.1 (default 8080). |
 | `TRUSTED_HOSTS` | Domains the app answers to. The downloaded PDF prints the site's address, using the domain in your browser (or the first one here, if you are on a local address). |
@@ -77,8 +54,8 @@ After changing `.env`: `docker compose up -d`.
 
 ## Everyday tasks
 
-- **Change the password** or turn the authenticator code on or off: run `./scripts/setup.sh` again.
-  Old sessions end.
+- **Change the password** or the authenticator key: edit `.env`, then `docker compose up -d`.
+  Every restart of the container signs the editor out.
 - **Back up:** `./scripts/backup.sh` (restore steps are inside the script).
 - **Update:** `git pull && docker compose build --pull && docker compose up -d`. Rebuild now and
   then even without changes, to pick up Ubuntu security updates. Dependabot proposes newer
@@ -88,13 +65,14 @@ After changing `.env`: `docker compose up -d`.
 ## Security measures
 
 **Container**
-- Rootless Docker daemon (step 1); the process also runs as an unprivileged user (10001).
+- The app runs as an unprivileged user (10001) inside the container, not as root.
 - All capabilities dropped, `no-new-privileges`, default seccomp profile.
 - Read-only filesystem; `/tmp` is a small `noexec` tmpfs; setuid bits removed from the image.
-- Memory, CPU, process and file-descriptor limits; bounded logs; healthcheck.
+- Memory, CPU, process and file-descriptor limits; bounded logs; healthcheck. A Raspberry Pi
+  ignores the memory limit unless `cgroup_enable=memory cgroup_memory=1` is in
+  `/boot/firmware/cmdline.txt`.
 - Published on `127.0.0.1` only. The container network has no route to the internet.
-- Code owned by root and read-only to the app; data folder `0700`; secret files `0400`, readable
-  only by the app (under rootless Docker not even by the `bio` user).
+- Code owned by root and read-only to the app; data folder `0700`.
 - Base image pinned by digest, Python packages pinned with hashes.
 
 **Application**
@@ -109,9 +87,12 @@ After changing `.env`: `docker compose up -d`.
 - Input is plain text, validated field by field; links may only be `https`, `http`, `mailto`, `tel`.
 - The PDF renderer can read only the app's own static files.
 
-**Not included:** a web application firewall or fail2ban, image scanning in CI, encryption of the
-data volume, and AppArmor inside rootless Docker (Docker does not support it there). Keep the host
-patched, use SSH keys, and allow only ports 80, 443 and SSH through the firewall.
+**Your password** is plain text in `.env` and in the container's settings. Anyone who can run
+`docker` on the server can read it, so keep `.env` to yourself (`chmod 600 .env`).
+
+**Not included:** a web application firewall or fail2ban, image scanning in CI, and encryption of
+the data volume. Keep the host patched, use SSH keys, and allow only ports 80, 443 and SSH through
+the firewall.
 
 **Your data:** contacts show on the public site unless you untick "Website" for them.
 `app/seed.json` holds made-up starting content. Type your own in the editor, so that it stays in

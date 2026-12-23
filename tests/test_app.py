@@ -150,6 +150,38 @@ def test_guessing_is_throttled(client):
     assert sign_in(client).status_code == 429  # even the right password must wait
 
 
+def from_env(monkeypatch, tmp_path, **env):
+    for name in ("ADMIN_PASSWORD", "TOTP_SECRET", "ADMIN_USERNAME", "ADMIN_ALLOWED_CIDRS",
+                 "TRUSTED_HOSTS", "COOKIE_SECURE", "TRUST_PROXY", "BASE_PATH"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in {"DATA_DIR": str(tmp_path), **env}.items():
+        monkeypatch.setenv(name, value)
+    return Config.from_env()
+
+
+def test_signing_in_with_the_password_from_the_environment(monkeypatch, tmp_path):
+    password = "pa$$ word #1 'quoted'"
+    config = from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=password, BASE_PATH="/example",
+                      COOKIE_SECURE="false")
+    assert config.password_hash.startswith("$argon2id$") and password not in config.password_hash
+    assert sign_in(create_app(config).test_client(), password=password).status_code == 303
+
+
+@pytest.mark.parametrize("password", ["", "too-short", "x" * 257])
+def test_no_start_without_a_good_password(monkeypatch, tmp_path, password):
+    with pytest.raises(RuntimeError, match="ADMIN_PASSWORD"):
+        from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=password)
+
+
+def test_authenticator_key_is_optional_but_checked(monkeypatch, tmp_path):
+    assert from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=PASSWORD).totp_secret == ""
+    spaced = from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=PASSWORD, TOTP_SECRET="jbsw y3dp ehpk 3pxp")
+    assert spaced.totp_secret == "JBSWY3DPEHPK3PXP"
+    for bad in ("short", "not-a-base32-key!", "A" * 17):
+        with pytest.raises(RuntimeError, match="TOTP_SECRET"):
+            from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=PASSWORD, TOTP_SECRET=bad)
+
+
 def test_new_password_ends_old_sessions(tmp_path):
     first = make_app(tmp_path).test_client()
     sign_in(first)

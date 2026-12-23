@@ -7,7 +7,7 @@ graceful_timeout = 10
 worker_tmp_dir = "/dev/shm"
 control_socket_disable = True
 umask = 0o077
-preload_app = True
+preload_app = True  # keep: all workers must share one password hash, or sessions break
 
 limit_request_line = 4094
 limit_request_fields = 50
