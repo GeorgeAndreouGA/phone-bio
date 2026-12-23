@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a4d">
+  <title>Sign in | {{ doc.profile.name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <script src="{{ url_for('static', filename='js/clock.js') }}" defer></script>
+</head>
+<body>
+  <main class="phone">
+    <div class="screen wall-{{ doc.home.wallpaper }}">
+      {% include "statusbar.html" %}
+      <div class="lock">
+        <p class="lock-time" aria-hidden="true"></p>
+        <h1>{{ doc.profile.name }}</h1>
+        <form method="post" action="{{ url_for('admin.login_submit') }}">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+          <input name="username" aria-label="Username" placeholder="Username" autocomplete="username" required>
+          <input name="password" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password" required maxlength="256">
+          {% if totp %}
+          <input name="code" aria-label="Authenticator code" placeholder="Authenticator code" inputmode="numeric" autocomplete="one-time-code" required maxlength="7">
+          {% endif %}
+          <button type="submit">Unlock</button>
+        </form>
+      </div>
+      <span class="homebar" aria-hidden="true"></span>
+    </div>
+  </main>
+</body>
+</html>

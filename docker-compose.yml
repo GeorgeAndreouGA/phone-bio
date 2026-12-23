@@ -1,0 +1,67 @@
+name: bio-website
+
+services:
+  web:
+    build: .
+    image: bio-website:local
+    restart: unless-stopped
+    init: true
+
+    # Only nginx on this host can reach the app.
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8000"
+
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    volumes:
+      - data:/data
+    secrets:
+      - admin_password_hash
+      - totp_secret
+
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+
+    # Limits. Rootless Docker applies them only with cgroup v2 delegation (see README).
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    ulimits:
+      nofile: { soft: 1024, hard: 2048 }
+      core: 0
+
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+    environment:
+      BASE_PATH: ${BASE_PATH:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_ALLOWED_CIDRS: ${ADMIN_ALLOWED_CIDRS:-}
+      TRUSTED_HOSTS: ${TRUSTED_HOSTS:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      TRUST_PROXY: ${TRUST_PROXY:-true}
+
+    networks: [web]
+
+networks:
+  web:
+    driver: bridge
+    driver_opts:
+      # The app never calls out, so give its network no route to the internet.
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  data:
+
+secrets:
+  admin_password_hash:
+    file: ./secrets/admin_password_hash
+  totp_secret:
+    file: ./secrets/totp_secret

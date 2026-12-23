@@ -1,0 +1,151 @@
+/* The editor is the public phone (site.css) with editing added on top. */
+
+.button {
+  display: inline-block;
+  padding: 0.55rem 1rem;
+  border: 1px solid #b9c3d1;
+  border-radius: 0.6rem;
+  background: #fff;
+  color: var(--ink);
+  font: 600 0.95rem/1.4 "Commissioner", system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button.primary { border-color: var(--navy); background: var(--navy); color: #fff; }
+.button.danger { border-color: #a93232; background: #a93232; color: #fff; }
+.button:disabled, .button.off { opacity: 0.45; cursor: default; }
+button { font-family: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #6ea8ff; outline-offset: 2px; }
+.alert { padding: 0.6rem 0.8rem; border-radius: 0.6rem; background: #fdf0f0; color: #8f2626; }
+
+/* ---- controls beside the handset ---- */
+body.editing { display: flex; justify-content: center; align-items: center; gap: 2.5rem; }
+.controls { display: flex; flex-direction: column; gap: 0.6rem; width: 15rem; }
+.controls form { display: contents; }
+.plain { padding: 0.2rem; border: 0; background: none; color: var(--accent); font: inherit; text-align: center; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+#status { min-height: 1.5rem; font-weight: 600; text-align: center; }
+#status.bad { color: #8f2626; }
+.help { margin-top: 0.75rem; color: var(--slate); font-size: 0.86rem; }
+
+/* ---- typing straight onto the screen ---- */
+.edit {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0.05rem 0.25rem;
+  overflow: hidden;
+  border: 1px dashed transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  resize: none;
+}
+.edit:hover { border-color: rgb(127 143 166 / 0.55); }
+.edit:focus { border-style: solid; border-color: #6ea8ff; outline: none; }
+.edit::placeholder { color: currentColor; opacity: 0.42; }
+.owner .edit, .group .edit, .window .title { margin-inline: -0.3rem; width: calc(100% + 0.6rem); }
+.owner .owner-name { font: 600 clamp(1.5rem, 8.4cqw, 2.05rem)/1.2 "Literata Display", Georgia, serif; }
+.owner .owner-headline { margin-top: 0.5rem; color: #c3d3ec; font-size: 0.92rem; }
+.owner .edit { border-color: rgb(255 255 255 / 0.18); }
+.owner .edit:focus { border-color: #fff; }
+.title { font: 600 1.65rem/1.25 "Literata", Georgia, serif; color: var(--navy); }
+.as-h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.4; }
+.group .name { font: 600 1.25rem/1.35 "Literata", Georgia, serif; }
+.group .period { margin-top: 0; }
+.as-dt { color: var(--slate); font-size: 0.82rem; }
+.field-small { color: var(--accent); font-size: 0.8rem; }
+.edit-bullets { margin-top: 0.35rem; padding-left: 1.05rem; }
+.edit-bullets .edit { margin-inline: -0.25rem 0; width: calc(100% + 0.25rem); }
+
+.window .scroll > .title { margin-bottom: 0.9rem; }
+.topline { display: flex; justify-content: space-between; align-items: center; }
+.round { display: inline-grid; place-items: center; width: 1.85rem; height: 1.85rem; padding: 0; border: 0; border-radius: 50%; background: #e7ecf3; color: var(--ink); font-size: 0.85rem; cursor: pointer; }
+.round:disabled { opacity: 0.35; cursor: default; }
+.round.delete { color: #a93232; }
+.topline .round { width: 2.1rem; height: 2.1rem; margin-right: 0.9rem; padding: 0.4rem; }
+.item-tools { display: flex; justify-content: flex-end; gap: 0.35rem; margin-bottom: 0.3rem; }
+.add-line { display: block; width: 100%; margin-top: 0.75rem; padding: 0.7rem; border: 1px dashed #9aa9bd; border-radius: 1.1rem; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.text-button { margin-top: 0.25rem; padding: 0.15rem 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.toggles { display: flex; gap: 1rem; margin-top: 0.35rem; font-size: 0.82rem; }
+.toggles input { margin: 0 0.35rem 0 0; vertical-align: -0.1rem; accent-color: var(--accent); }
+
+/* ---- home screen editing ---- */
+.home-tools { display: flex; justify-content: flex-end; gap: 0.4rem; padding: 0.5rem 1rem 0; }
+.home-tools button { padding: 0.25rem 0.8rem; border: 0; border-radius: 1rem; background: rgb(255 255 255 / 0.18); color: #fff; font: 600 0.78rem/1.4 "Commissioner", system-ui, sans-serif; cursor: pointer; }
+.editing .owner { padding-top: 0.5rem; padding-bottom: 1.4rem; }
+.slot { position: relative; min-width: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.slot .app { -webkit-user-drag: none; }
+.slot.dragging { opacity: 0.25; }
+.arranging .slot[data-list] { touch-action: none; }
+.arranging .slot[data-list] .tile { animation: jiggle 0.26s ease-in-out infinite alternate; }
+.arranging .slot:nth-child(even) .tile { animation-delay: -0.26s; }
+@keyframes jiggle { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.badge { position: absolute; top: -0.45rem; left: 0.15rem; z-index: 1; display: none; place-items: center; width: 1.45rem; height: 1.45rem; padding: 0; border: 0; border-radius: 50%; background: #e9edf2; color: #17202b; font-weight: 600; font-size: 1.1rem; line-height: 1; cursor: pointer; }
+.arranging .badge { display: grid; place-items: center; }
+.app.new .tile, .dock .app.new .tile { border: 2px dashed rgb(255 255 255 / 0.55); background: rgb(255 255 255 / 0.08); color: #fff; }
+button.app { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.slot > .app { width: 100%; }
+.label { text-shadow: 0 1px 2px rgb(0 0 0 / 0.35); }
+.ghost { position: fixed; z-index: 20; width: 5rem; transform: translate(-50%, -40%) scale(1.12); pointer-events: none; color: #fff; }
+.ghost .tile { width: 3.6rem; height: 3.6rem; box-shadow: 0 0.8rem 1.4rem rgb(0 0 0 / 0.4); }
+
+/* ---- sheets that slide up inside the phone ---- */
+.backdrop { position: absolute; inset: 0; z-index: 4; display: flex; align-items: flex-end; background: rgb(8 16 30 / 0.5); }
+.sheet { width: 100%; max-height: 86%; overflow-y: auto; padding: 1.1rem 1.2rem 2rem; border-radius: 1.6rem 1.6rem 0 0; background: var(--surface); color: var(--ink); animation: rise 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.backdrop.steady .sheet { animation: none; }
+@keyframes rise { from { transform: translateY(40%); opacity: 0.4; } }
+.sheet h2 { margin-bottom: 0.8rem; font: 600 1.2rem/1.3 "Literata", Georgia, serif; color: var(--navy); }
+.sheet label, .sheet .legend { display: block; margin-top: 0.8rem; font-size: 0.82rem; font-weight: 600; }
+.sheet input[type="text"] { display: block; width: 100%; margin-top: 0.25rem; padding: 0.55rem 0.7rem; border: 1px solid #b9c3d1; border-radius: 0.6rem; background: #fff; font: 400 0.95rem "Commissioner", system-ui, sans-serif; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.35rem; }
+.choice { padding: 0.35rem 0.75rem; border: 1px solid #b9c3d1; border-radius: 1rem; background: #fff; color: var(--ink); font: inherit; font-size: 0.82rem; cursor: pointer; }
+.choice[aria-pressed="true"] { border-color: var(--navy); background: var(--navy); color: #fff; }
+.swatch { width: 2.1rem; height: 2.1rem; padding: 0.42rem; border: 0; border-radius: 27%; color: #fff; cursor: pointer; }
+.swatch[aria-pressed="true"] { outline: 3px solid var(--ink); outline-offset: 2px; }
+.icon-choice { background: #dfe5ee; color: var(--ink); }
+.icon-choice[aria-pressed="true"] { background: var(--navy); color: #fff; outline: none; }
+.thumb { width: 3.6rem; height: 7rem; border: 0; border-radius: 0.8rem; background: center / cover; cursor: pointer; }
+.thumb[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.thumb.wall-network { background-image: url("../wallpapers/network.svg"); }
+.thumb.wall-graphite { background-image: url("../wallpapers/graphite.svg"); }
+.thumb.wall-rings { background-image: url("../wallpapers/rings.svg"); }
+.thumb.wall-dunes { background-image: url("../wallpapers/dunes.svg"); }
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.2rem; }
+.sheet-actions .button { flex: 1; }
+
+/* ---- lock screen (sign in) ---- */
+.lock { display: flex; flex: 1; flex-direction: column; align-items: center; min-height: 0; overflow-y: auto; padding: 2.2rem 2rem 2.5rem; color: #fff; text-align: center; }
+.lock-time { min-height: 4.6rem; font: 600 4.2rem/1.1 "Commissioner", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.lock h1 { margin-top: 0.4rem; font: 600 1.25rem/1.35 "Literata", Georgia, serif; }
+.lock form { display: flex; flex-direction: column; gap: 0.65rem; width: 100%; margin-top: auto; }
+.lock input:not([type="hidden"]) { width: 100%; padding: 0.7rem 1.1rem; border: 1px solid rgb(255 255 255 / 0.25); border-radius: 1.5rem; background: rgb(255 255 255 / 0.13); color: #fff; font: inherit; text-align: center; }
+.lock input::placeholder { color: rgb(255 255 255 / 0.7); }
+.lock button { padding: 0.7rem; border: 0; border-radius: 1.5rem; background: #fff; color: var(--navy); font-weight: 600; font-size: 1rem; cursor: pointer; }
+
+.notice { width: min(24rem, 100%); padding: 1.75rem; border-radius: 1.1rem; background: #fff; }
+.notice h1 { font: 600 1.4rem "Literata", Georgia, serif; color: var(--navy); }
+.notice p { margin-top: 0.75rem; }
+
+@media (max-width: 52rem) {
+  body.editing { flex-direction: column-reverse; justify-content: flex-end; gap: 0.75rem; padding: 0.75rem; }
+  .controls { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; width: 100%; gap: 0.4rem 0.6rem; }
+  .controls .button { padding: 0.35rem 0.7rem; font-size: 0.85rem; }
+  #status { flex-basis: 100%; min-height: 0; font-size: 0.85rem; }
+  .help { display: none; }
+  .editing .phone { height: calc(100dvh - 8.5rem); }
+}
+@media (max-width: 31rem) {
+  body.editing { display: flex; height: 100dvh; padding: 0; background: #fff; }
+  .editing .controls { padding: 0.5rem; }
+  .editing .phone { flex: 1; height: auto; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arranging .slot[data-list] .tile, .sheet { animation: none; }
+  .arranging .slot[data-list] .tile { outline: 2px dashed rgb(255 255 255 / 0.6); }
+}
+
+/* The first-load fade is for the phone waking up, not for sheets or apps opened later. */
+.screen > .backdrop { animation: none; }

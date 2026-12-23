@@ -1,0 +1,85 @@
+# Host nginx for the biography site at https://example.com/example/
+#
+# 1. Copy to /etc/nginx/conf.d/bio.conf.
+# 2. Replace example.com, the certificate paths, and /example (it must equal BASE_PATH in .env).
+#    For the domain root (BASE_PATH empty): use "location ^~ /admin" and "location /",
+#    and delete the "location = /example" block.
+#
+# The public pages are open to everyone. The admin pages answer only private addresses;
+# the app checks the same thing again from X-Real-IP.
+#
+# IMPORTANT: if Cloudflare, a tunnel or another proxy sits in front of this nginx, every
+# visitor arrives from that proxy's address, which may be private. Configure
+# set_real_ip_from and real_ip_header (nginx realip module) for it BEFORE going live.
+
+limit_req_zone $binary_remote_addr zone=bio_public:10m rate=10r/s;
+limit_req_zone $binary_remote_addr zone=bio_login:10m  rate=10r/m;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;          # on nginx 1.25.1+ you can also add: http2 on;
+    listen [::]:443 ssl;
+    server_name example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:bio_tls:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    server_tokens off;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    client_max_body_size  256k;
+    client_body_timeout   10s;
+    client_header_timeout 10s;
+    send_timeout          30s;
+    limit_req_status      429;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection        "";
+    proxy_set_header Host              $host;
+    proxy_set_header X-Real-IP         $remote_addr;   # replaces anything the visitor sent
+    proxy_set_header X-Forwarded-For   $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_connect_timeout 5s;
+    proxy_read_timeout    60s;
+
+    # Admin: private networks only.
+    location ^~ /example/admin {
+        allow 127.0.0.0/8;
+        allow ::1;
+        allow 10.0.0.0/8;
+        allow 172.16.0.0/12;
+        allow 192.168.0.0/16;
+        allow fc00::/7;
+        # allow 100.64.0.0/10;   # Tailscale (also add it to ADMIN_ALLOWED_CIDRS)
+        deny all;
+
+        limit_req zone=bio_public burst=20 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+
+        # Slower limit on sign-in. It inherits the allow/deny list above.
+        location = /example/admin/login {
+            limit_req zone=bio_login burst=10 nodelay;
+            proxy_pass http://127.0.0.1:8080;
+        }
+    }
+
+    # Public: no address restrictions.
+    location = /example {
+        return 301 /example/;
+    }
+
+    location ^~ /example/ {
+        limit_req zone=bio_public burst=40 nodelay;
+        proxy_pass http://127.0.0.1:8080;
+    }
+}

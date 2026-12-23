@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <title>Βιογραφικό Σημείωμα, {{ doc.profile.name }}</title>
+  <meta name="author" content="{{ doc.profile.name }}">
+</head>
+<body>
+  <header>
+    <div class="who">
+      <h1>{{ doc.profile.name }}</h1>
+      {% if doc.profile.headline %}<p class="headline">{{ doc.profile.headline }}</p>{% endif %}
+    </div>
+    <table class="contacts">
+      {% for c in contacts %}
+      <tr>
+        <th>{{ c.label }}</th>
+        <td>{% if c.url %}<a href="{{ c.url }}">{{ c.value }}</a>{% else %}{{ c.value }}{% endif %}</td>
+      </tr>
+      {% endfor %}
+      {% if site %}
+      <tr>
+        <th>Ιστότοπος</th>
+        <td><a href="https://{{ site }}/">{{ site }}</a></td>
+      </tr>
+      {% endif %}
+    </table>
+  </header>
+
+  {% if doc.profile.summary %}
+  <section>
+    <h2>Προφίλ</h2>
+    <div class="body"><p class="prose">{{ doc.profile.summary }}</p></div>
+  </section>
+  {% endif %}
+
+  {% for section in doc.sections if section.kind != "profile" %}
+  <section>
+    <h2>{{ section.title }}</h2>
+    <div class="body">
+      {% if section.kind == "timeline" %}
+        {% for entry in section.entries %}
+        <article>
+          {% if entry.period %}<p class="period">{{ entry.period }}</p>{% endif %}
+          <h3>{% if entry.url %}<a href="{{ entry.url }}">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+          {% if entry.subtitle %}<p class="org">{{ entry.subtitle }}</p>{% endif %}
+          {% if entry.bullets %}<ul>{% for bullet in entry.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+        </article>
+        {% endfor %}
+      {% elif section.kind == "facts" %}
+        {% for entry in section.entries %}
+        <div class="fact"><h3>{{ entry.label }}</h3><p>{{ entry.text }}</p></div>
+        {% endfor %}
+      {% else %}
+        <p class="prose">{{ section.body }}{% if section.link_url %} <a href="{{ section.link_url }}">{{ section.link_label or section.link_url }}</a>{% endif %}</p>
+      {% endif %}
+    </div>
+  </section>
+  {% endfor %}
+</body>
+</html>

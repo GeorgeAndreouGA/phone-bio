@@ -1,0 +1,186 @@
+/* The public site is a phone. Apps open with :target, so it works without JavaScript. */
+:root {
+  --ink: #17202b;
+  --slate: #556273;
+  --accent: #1e4e8c;
+  --navy: #102a4d;
+  --surface: #f2f4f7;
+  --rule: #e1e6ed;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 1.25rem;
+  background: #e6eaf0;
+  color: var(--ink);
+  font: 400 0.95rem/1.5 "Commissioner", system-ui, sans-serif;
+}
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.glyph { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- the handset ---- */
+.phone {
+  height: min(52rem, calc(100vh - 2.5rem));
+  height: min(52rem, calc(100dvh - 2.5rem));
+  min-height: 34rem;
+  aspect-ratio: 390 / 832;
+  max-width: 100%;
+  padding: 0.7rem;
+  border-radius: 3.4rem;
+  background: #161a20;
+  box-shadow: 0 0 0 2px #3a404a, 0 2.5rem 4rem -1.5rem rgb(16 32 56 / 0.45);
+}
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip; /* opening an app must never scroll the screen itself */
+  border-radius: 2.75rem;
+  background: var(--navy) center / cover;
+  container-type: inline-size;
+}
+
+.statusbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: none;
+  padding: 0.85rem 1.7rem 0.35rem;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+#clock { min-width: 3rem; }
+.camera { width: 5.2rem; height: 1.55rem; border-radius: 1rem; background: #000; }
+.indicators { width: 3rem; height: 0.75rem; fill: currentColor; }
+.indicators .cell { fill: none; stroke: currentColor; }
+
+/* ---- home screen ---- */
+.home { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow-y: auto; color: #fff; }
+.owner { padding: 1.8rem 1.6rem 1.9rem; }
+.owner h1 { font: 600 1.9rem/1.2 "Literata Display", Georgia, serif; font-size: clamp(1.5rem, 8.4cqw, 2.05rem); }
+.owner p { margin-top: 0.6rem; color: #c3d3ec; font-size: 0.92rem; }
+
+.apps, .dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.35rem 0.25rem; padding-inline: 0.9rem; }
+.app { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; color: #fff; text-align: center; text-decoration: none; }
+.tile {
+  display: grid;
+  place-items: center;
+  width: clamp(3rem, 16cqw, 3.9rem);
+  height: clamp(3rem, 16cqw, 3.9rem);
+  padding: 0.72rem;
+  border-radius: 27%;
+  background: #4a5568;
+  transition: transform 0.12s;
+}
+.app:active .tile { transform: scale(0.92); }
+.app:hover .tile { filter: brightness(1.12); }
+.app:focus-visible { outline-offset: 2px; border-radius: 0.6rem; }
+.label { max-width: 118%; font-size: clamp(0.64rem, 3.1cqw, 0.76rem); line-height: 1.25; overflow-wrap: break-word; }
+
+.tile-blue { background: #2f6fc0; }
+.tile-brown { background: #94602c; }
+.tile-indigo { background: #5560b4; }
+.tile-black { background: #222b37; }
+.tile-amber { background: #b77a15; }
+.tile-green { background: #1f8069; }
+.tile-plum { background: #a3467b; }
+.tile-teal { background: #1d7189; }
+.tile-red { background: #a8503a; }
+.tile-slate { background: #66758c; }
+
+.screen.wall-network { background-image: url("../wallpapers/network.svg"); }
+.screen.wall-graphite { background-image: url("../wallpapers/graphite.svg"); }
+.screen.wall-rings { background-image: url("../wallpapers/rings.svg"); }
+.screen.wall-dunes { background-image: url("../wallpapers/dunes.svg"); }
+
+.dock { margin: auto 0.75rem 1.9rem; padding: 0.85rem 0.3rem 0.65rem; border-radius: 1.9rem; background: rgb(255 255 255 / 0.13); }
+.dock .tile { background: #fff; color: var(--navy); }
+.apps + .dock { margin-top: auto; }
+
+/* ---- an open app ---- */
+.window {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding-top: 2.9rem;
+  border-radius: 2.75rem; /* stays rounded while it zooms */
+  background: var(--surface);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.2);
+  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s, visibility 0s 0.34s;
+}
+.window:target, .window.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+/* dark status bar text over a light app */
+.screen:has(.window:target, .window.open) .statusbar { color: var(--ink); }
+.screen:has(.window:target, .window.open) .homebar::after { background: var(--ink); }
+
+.back { display: inline-flex; align-items: center; gap: 0.15rem; align-self: flex-start; margin: 0.35rem 0 0 0.85rem; padding: 0.25rem 0.4rem 0.25rem 0; font-size: 0.95rem; text-decoration: none; }
+.back .glyph { width: 1.3rem; height: 1.3rem; stroke-width: 2; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0.4rem 1rem 2.6rem; }
+.window h2 { margin: 0 0.35rem 1rem; font: 600 1.65rem/1.25 "Literata", Georgia, serif; color: var(--navy); outline: none; }
+.group { padding: 0.95rem 1.05rem; border-radius: 1.1rem; background: #fff; }
+.group + .group { margin-top: 0.75rem; }
+.item + .item { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.4; }
+h3 a { color: inherit; }
+.name { font: 600 1.25rem/1.35 "Literata", Georgia, serif; }
+.sub { color: var(--slate); }
+.period { margin-top: 0.15rem; color: var(--accent); font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+ul { margin-top: 0.55rem; padding-left: 1.05rem; }
+li::marker { color: #8b98aa; }
+dt { color: var(--slate); font-size: 0.82rem; }
+dd { overflow-wrap: anywhere; }
+.prose { white-space: pre-line; }
+.group p + p { margin-top: 0.5rem; }
+.updated { margin: 1.1rem 0.35rem 0; color: var(--slate); font-size: 0.8rem; }
+
+.homebar { position: absolute; bottom: 0; left: 50%; z-index: 3; width: 11rem; height: 1.6rem; transform: translateX(-50%); }
+.homebar::after { content: ""; position: absolute; bottom: 0.55rem; left: 1.5rem; right: 1.5rem; height: 0.3rem; border-radius: 1rem; background: #fff; }
+
+/* The screen lights up once when the page is first opened. */
+.screen > * { animation: wake 0.7s ease-out both; }
+.screen > .window { animation: none; }
+@keyframes wake { from { opacity: 0; } }
+
+/* On a real phone the page is the phone: no drawn handset or status bar. */
+@media (max-width: 31rem) {
+  body { display: block; padding: 0; }
+  .phone { width: 100%; height: 100vh; height: 100dvh; min-height: 0; max-width: none; aspect-ratio: auto; padding: 0; border-radius: 0; box-shadow: none; }
+  .screen { border-radius: 0; }
+  .statusbar { display: none; }
+  .owner { padding-top: 2.6rem; }
+  .window { padding-top: 0.5rem; border-radius: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .window, .tile { transition: none; }
+  .screen > * { animation: none; }
+}
+
+@media print {
+  body { display: block; background: #fff; }
+  .phone, .screen { height: auto; min-height: 0; padding: 0; overflow: visible; aspect-ratio: auto; background: none; box-shadow: none; }
+  .statusbar, .apps, .dock, .back, .homebar, .updated { display: none; }
+  .home { color: var(--ink); overflow: visible; }
+  .owner p { color: var(--slate); }
+  .window { position: static; padding: 0; opacity: 1; visibility: visible; transform: none; background: none; }
+}

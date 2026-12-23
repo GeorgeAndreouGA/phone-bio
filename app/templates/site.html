@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a4d">
+  <title>{{ doc.profile.name }} | Βιογραφικό</title>
+  <meta name="description" content="{{ doc.profile.headline }}">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
+  <script src="{{ url_for('static', filename='js/clock.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/phone.js') }}" defer></script>
+</head>
+<body>
+  {% include "icons.html" %}
+  {% macro icon(name) %}<svg class="glyph" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+
+  <main class="phone">
+    <div class="screen wall-{{ doc.home.wallpaper }}">
+      {% include "statusbar.html" %}
+
+      <div class="home" id="home">
+        <header class="owner">
+          <h1>{{ doc.profile.name }}</h1>
+          {% if doc.profile.headline %}<p>{{ doc.profile.headline }}</p>{% endif %}
+        </header>
+
+        <nav class="apps" aria-label="Ενότητες βιογραφικού">
+          {% for section in doc.sections %}
+          <a class="app" href="#app-{{ loop.index }}">
+            <span class="tile tile-{{ section.color }}">{{ icon(section.icon) }}</span><span class="label">{{ section.app_name or section.title }}</span>
+          </a>
+          {% endfor %}
+        </nav>
+
+        {% if dock %}
+        <nav class="dock" aria-label="Επικοινωνία">
+          {% for c in dock %}
+          <a class="app" href="{{ c.url }}" rel="noopener noreferrer">
+            <span class="tile">{{ icon(c.icon) }}</span><span class="label">{{ c.label }}</span>
+          </a>
+          {% endfor %}
+        </nav>
+        {% endif %}
+      </div>
+
+      {% for section in doc.sections %}
+      <section class="window" id="app-{{ loop.index }}" aria-labelledby="title-{{ loop.index }}">
+        <a class="back" href="#home">{{ icon("back") }}Αρχική</a>
+        <div class="scroll">
+          <h2 id="title-{{ loop.index }}" tabindex="-1">{{ section.title }}</h2>
+          {% if section.kind == "profile" %}
+            <div class="group">
+              <p class="name">{{ doc.profile.name }}</p>
+              {% if doc.profile.headline %}<p class="sub">{{ doc.profile.headline }}</p>{% endif %}
+              {% if doc.profile.summary %}<p class="prose">{{ doc.profile.summary }}</p>{% endif %}
+            </div>
+            {% if contacts %}
+            <dl class="group">
+              {% for c in contacts %}
+              <div class="item">
+                <dt>{{ c.label }}</dt>
+                <dd>{% if c.url %}<a href="{{ c.url }}" rel="noopener noreferrer">{{ c.value }}</a>{% else %}{{ c.value }}{% endif %}</dd>
+              </div>
+              {% endfor %}
+            </dl>
+            {% endif %}
+            <p class="updated">Τελευταία ενημέρωση: {{ updated }}</p>
+          {% elif section.kind == "timeline" %}
+            {% for entry in section.entries %}
+            <article class="group">
+              <h3>{% if entry.url %}<a href="{{ entry.url }}" rel="noopener noreferrer">{{ entry.title }}</a>{% else %}{{ entry.title }}{% endif %}</h3>
+              {% if entry.subtitle %}<p class="sub">{{ entry.subtitle }}</p>{% endif %}
+              {% if entry.period %}<p class="period">{{ entry.period }}</p>{% endif %}
+              {% if entry.bullets %}<ul>{% for bullet in entry.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+            </article>
+            {% endfor %}
+          {% elif section.kind == "facts" %}
+            <dl class="group">
+              {% for entry in section.entries %}
+              <div class="item"><dt>{{ entry.label }}</dt><dd>{{ entry.text }}</dd></div>
+              {% endfor %}
+            </dl>
+          {% else %}
+            <div class="group">
+              <p class="prose">{{ section.body }}</p>
+              {% if section.link_url %}<p><a href="{{ section.link_url }}" rel="noopener noreferrer">{{ section.link_label or section.link_url }}</a></p>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </section>
+      {% endfor %}
+
+      <a class="homebar" href="#home" aria-label="Αρχική οθόνη"></a>
+    </div>
+  </main>
+</body>
+</html>

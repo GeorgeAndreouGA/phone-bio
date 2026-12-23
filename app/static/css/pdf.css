@@ -1,0 +1,49 @@
+@page {
+  size: A4;
+  margin: 15mm 17mm 14mm;
+  @bottom-right { content: counter(page) " / " counter(pages); font: 8pt "Commissioner"; color: #556273; }
+}
+@page :first { @bottom-right { content: none; } }
+
+html { font: 400 9.6pt/1.45 "Commissioner", sans-serif; color: #17202b; }
+body { margin: 0; }
+h1, h2, h3, p, ul { margin: 0; }
+a { color: #1e4e8c; text-decoration: none; }
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 8mm;
+  padding-bottom: 5mm;
+  border-bottom: 1.8pt solid #17365f;
+}
+.who { flex: 1; }
+h1 { font: 600 26pt/1.12 "Literata Display", serif; color: #17365f; }
+.headline { margin-top: 2.5mm; max-width: 82mm; color: #556273; font-size: 10pt; }
+.contacts { border-collapse: collapse; font-size: 8.6pt; line-height: 1.55; }
+.contacts th { padding: 0 3mm 0 0; font-weight: 400; color: #556273; text-align: left; white-space: nowrap; }
+.contacts td { padding: 0; white-space: nowrap; }
+.contacts a { color: #17202b; }
+
+/* The heading sits in the left column. Absolute positioning because WeasyPrint's grid
+   fails across page breaks; min-height keeps a two-line heading inside its section. */
+section { position: relative; padding: 3.8mm 0 3.8mm 41mm; border-bottom: 0.5pt solid #d8dee7; }
+section:last-of-type { border-bottom: 0; }
+h2 { position: absolute; left: 0; top: 3.8mm; width: 36mm; font: 600 10.8pt/1.35 "Literata", serif; color: #1e4e8c; }
+.body { min-height: 10.5mm; }
+
+article { break-inside: avoid; }
+article + article { margin-top: 3.2mm; }
+h3 { font-size: 10.2pt; font-weight: 600; line-height: 1.4; }
+h3 a { color: inherit; }
+.period { float: right; margin-left: 4mm; color: #556273; font-size: 8.8pt; }
+.org { color: #556273; }
+ul { margin-top: 0.8mm; padding-left: 4mm; }
+
+.fact { display: flex; gap: 3mm; break-inside: avoid; }
+.fact + .fact { margin-top: 1.6mm; }
+.fact h3 { flex: none; width: 38mm; font-size: inherit; line-height: inherit; }
+.fact p { flex: 1; }
+.prose { white-space: pre-line; }
+.prose a { white-space: nowrap; }

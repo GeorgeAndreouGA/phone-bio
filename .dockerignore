@@ -1,0 +1,7 @@
+# Send only what the image needs: no secrets, no .env, no git history.
+*
+!app
+!gunicorn.conf.py
+!requirements.txt
+**/__pycache__
+**/*.pyc

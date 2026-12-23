@@ -1,0 +1,8 @@
+.env
+secrets/
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.sqlite3
+bio-backup-*.sqlite3

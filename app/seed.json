@@ -1,0 +1,187 @@
+{
+  "profile": {
+    "name": "Όνομα Επώνυμο",
+    "headline": "Ο τίτλος ή η ιδιότητά σας σε μία γραμμή",
+    "summary": ""
+  },
+  "home": {
+    "wallpaper": "network"
+  },
+  "contacts": [
+    {
+      "label": "Email",
+      "value": "name@example.com",
+      "url": "mailto:name@example.com",
+      "web": true,
+      "pdf": true
+    },
+    {
+      "label": "Τηλέφωνο",
+      "value": "000 000 0000",
+      "url": "tel:+0000000000",
+      "web": true,
+      "pdf": true
+    },
+    {
+      "label": "Κατοικία",
+      "value": "Πόλη, Χώρα",
+      "url": "",
+      "web": true,
+      "pdf": true
+    },
+    {
+      "label": "LinkedIn",
+      "value": "linkedin.com/in/username",
+      "url": "https://www.linkedin.com/",
+      "web": true,
+      "pdf": true
+    },
+    {
+      "label": "GitHub",
+      "value": "github.com/username",
+      "url": "https://github.com/",
+      "web": true,
+      "pdf": true
+    }
+  ],
+  "sections": [
+    {
+      "title": "Προφίλ",
+      "app_name": "",
+      "icon": "person",
+      "color": "blue",
+      "kind": "profile"
+    },
+    {
+      "title": "Εργασιακή Εμπειρία",
+      "kind": "timeline",
+      "entries": [
+        {
+          "title": "Τίτλος θέσης",
+          "subtitle": "Όνομα εταιρείας ή οργανισμού",
+          "period": "2024 – Παρόν",
+          "url": "",
+          "bullets": [
+            "Μια σύντομη περιγραφή των καθηκόντων σας σε αυτή τη θέση."
+          ]
+        }
+      ],
+      "app_name": "Εμπειρία",
+      "icon": "briefcase",
+      "color": "brown"
+    },
+    {
+      "title": "Εκπαίδευση",
+      "kind": "timeline",
+      "entries": [
+        {
+          "title": "Τίτλος πτυχίου",
+          "subtitle": "Όνομα πανεπιστημίου",
+          "period": "Αποφοίτηση: 2027",
+          "url": "",
+          "bullets": [
+            "Σχετικά μαθήματα: πρώτο μάθημα, δεύτερο μάθημα, τρίτο μάθημα, τέταρτο μάθημα"
+          ]
+        },
+        {
+          "title": "Άλλη εμπειρία ή υπηρεσία",
+          "subtitle": "",
+          "period": "2022–2023",
+          "url": "",
+          "bullets": []
+        },
+        {
+          "title": "Απολυτήριο Λυκείου",
+          "subtitle": "Όνομα σχολείου",
+          "period": "2021–2022",
+          "url": "",
+          "bullets": [
+            "Γενικός βαθμός"
+          ]
+        }
+      ],
+      "app_name": "",
+      "icon": "cap",
+      "color": "indigo"
+    },
+    {
+      "title": "Δεξιότητες",
+      "kind": "facts",
+      "entries": [
+        {
+          "label": "Γλώσσες προγραμματισμού",
+          "text": "Πρώτη γλώσσα, δεύτερη γλώσσα, τρίτη γλώσσα"
+        },
+        {
+          "label": "Πρώτη δεξιότητα",
+          "text": "Μια πρόταση που εξηγεί τι γνωρίζετε και πού το έχετε χρησιμοποιήσει στην πράξη."
+        },
+        {
+          "label": "Εργαλεία & τεχνολογίες",
+          "text": "Τα εργαλεία που χρησιμοποιείτε καθημερινά και για ποιο σκοπό."
+        },
+        {
+          "label": "Δεύτερη δεξιότητα",
+          "text": "Μια ακόμη σύντομη περιγραφή μιας ικανότητάς σας."
+        }
+      ],
+      "app_name": "",
+      "icon": "terminal",
+      "color": "black"
+    },
+    {
+      "title": "Πιστοποιήσεις",
+      "kind": "timeline",
+      "entries": [
+        {
+          "title": "Όνομα πρώτης πιστοποίησης",
+          "subtitle": "Οργανισμός έκδοσης",
+          "period": "Ιούνιος 2024",
+          "url": "",
+          "bullets": [
+            "Τα θέματα που καλύπτει η πιστοποίηση."
+          ]
+        },
+        {
+          "title": "Όνομα δεύτερης πιστοποίησης",
+          "subtitle": "Οργανισμός έκδοσης",
+          "period": "Απρίλιος 2024",
+          "url": "",
+          "bullets": [
+            "Τα θέματα που καλύπτει η πιστοποίηση."
+          ]
+        }
+      ],
+      "app_name": "",
+      "icon": "award",
+      "color": "amber"
+    },
+    {
+      "title": "Γλώσσες",
+      "kind": "facts",
+      "entries": [
+        {
+          "label": "Ελληνικά",
+          "text": "Μητρική γλώσσα"
+        },
+        {
+          "label": "Αγγλικά",
+          "text": "Επίπεδο γνώσης"
+        }
+      ],
+      "app_name": "",
+      "icon": "globe",
+      "color": "green"
+    },
+    {
+      "title": "Ασχολίες",
+      "kind": "text",
+      "body": "Μια σύντομη περιγραφή των ενδιαφερόντων και των ασχολιών σας.",
+      "link_label": "Ένας σύνδεσμός σας",
+      "link_url": "https://example.com/",
+      "app_name": "",
+      "icon": "headphones",
+      "color": "plum"
+    }
+  ]
+}
