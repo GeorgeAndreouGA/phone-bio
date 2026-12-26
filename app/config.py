@@ -11,6 +11,8 @@ from pathlib import Path
 from argon2 import PasswordHasher
 
 BASE_PATH_PATTERN = re.compile(r"(/[A-Za-z0-9_-]+)*")
+# A domain with an optional port and path, e.g. example.com/example.
+SITE_URL_PATTERN = re.compile(r"(?:[\w-]+\.)+[\w-]+(?::\d{1,5})?(?:/[\w.~%-]+)*")
 MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH = 12, 256
 PRIVATE_NETWORKS = "127.0.0.0/8,::1/128,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7"
 
@@ -55,6 +57,14 @@ def normalise_base_path(value: str) -> str:
     return value
 
 
+def normalise_site_url(value: str) -> str:
+    """The address without "https://" and trailing slashes, or "" if unset."""
+    address = re.sub(r"^https?://", "", value.strip(), flags=re.IGNORECASE).rstrip("/")
+    if address and not SITE_URL_PATTERN.fullmatch(address):
+        raise RuntimeError(f"SITE_URL {value!r} must be a web address, e.g. example.com/example")
+    return address
+
+
 @dataclass(frozen=True)
 class Config:
     data_dir: Path
@@ -66,6 +76,7 @@ class Config:
     trust_proxy: bool = True
     cookie_secure: bool = True
     trusted_hosts: list | None = None
+    site_url: str = ""
     session_idle_seconds: int = 30 * 60
     session_max_seconds: int = 8 * 60 * 60
 
@@ -86,4 +97,5 @@ class Config:
             cookie_secure=_flag("COOKIE_SECURE", True),
             # The container healthcheck calls 127.0.0.1, so it is always trusted.
             trusted_hosts=hosts + ["127.0.0.1", "localhost"] if hosts else None,
+            site_url=normalise_site_url(env.get("SITE_URL", "")),
         )

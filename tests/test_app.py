@@ -152,7 +152,7 @@ def test_guessing_is_throttled(client):
 
 def from_env(monkeypatch, tmp_path, **env):
     for name in ("ADMIN_PASSWORD", "TOTP_SECRET", "ADMIN_USERNAME", "ADMIN_ALLOWED_CIDRS",
-                 "TRUSTED_HOSTS", "COOKIE_SECURE", "TRUST_PROXY", "BASE_PATH"):
+                 "TRUSTED_HOSTS", "COOKIE_SECURE", "TRUST_PROXY", "BASE_PATH", "SITE_URL"):
         monkeypatch.delenv(name, raising=False)
     for name, value in {"DATA_DIR": str(tmp_path), **env}.items():
         monkeypatch.setenv(name, value)
@@ -330,6 +330,35 @@ def test_pdf_never_prints_a_local_address(client, host):
     response = client.get("/example/admin/cv.pdf", base_url=f"http://{host}", headers=PRIVATE)
     assert response.status_code == 200
     assert "Ιστότοπος" not in pdf_text(response)
+
+
+def test_pdf_prints_site_url_instead_of_the_browser_domain(tmp_path):
+    client = make_app(tmp_path, site_url="public.test/cv", trusted_hosts=["admin.corp.test", "localhost"]).test_client()
+    sign_in(client)
+    token = client.get_cookie("bio_session", path="/example/admin").value
+    client.set_cookie("bio_session", token, domain="admin.corp.test", path="/example/admin")
+    response = client.get("/example/admin/cv.pdf", base_url="https://admin.corp.test", headers=PRIVATE)
+    text = pdf_text(response)
+    assert "public.test/cv" in text and "admin.corp.test" not in text
+    links = [a.get_object()["/A"]["/URI"] for a in PdfReader(io.BytesIO(response.data)).pages[0]["/Annots"]]
+    assert "https://public.test/cv/" in links
+
+
+@pytest.mark.parametrize("value,address", [
+    ("", ""),
+    ("example.com", "example.com"),
+    (" https://example.com/example/ ", "example.com/example"),
+    ("HTTP://www.example.com:8443/a/b", "www.example.com:8443/a/b"),
+])
+def test_site_url_from_the_environment(monkeypatch, tmp_path, value, address):
+    assert from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=PASSWORD, SITE_URL=value).site_url == address
+
+
+@pytest.mark.parametrize("value", ["example", "exa mple.com", "ftp://example.com", "user@example.com",
+                                   "example.com/?q=1", "example.com/<x>"])
+def test_bad_site_url(monkeypatch, tmp_path, value):
+    with pytest.raises(RuntimeError, match="SITE_URL"):
+        from_env(monkeypatch, tmp_path, ADMIN_PASSWORD=PASSWORD, SITE_URL=value)
 
 
 def test_pdf_needs_a_session(client):

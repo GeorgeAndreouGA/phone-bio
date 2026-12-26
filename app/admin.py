@@ -166,9 +166,12 @@ def is_domain_name(host: str) -> bool:
 def site_address() -> str:
     """The public site as "domain/path", to print on the PDF, or "" if no domain is known.
 
-    The domain is the one in the browser's address bar (Flask has already checked it against
-    TRUSTED_HOSTS). Someone editing through a local address gets the first configured domain.
+    SITE_URL wins. Without it the domain is the one in the browser's address bar (Flask has
+    already checked it against TRUSTED_HOSTS), and someone editing through a local address
+    gets the first configured domain.
     """
+    if config().site_url:
+        return config().site_url
     for host in (request.host, *(config().trusted_hosts or ())):
         host = host.lstrip(".")
         if is_domain_name(host):

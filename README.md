@@ -45,7 +45,8 @@ The editor only opens from private addresses, so use it from home, or over a VPN
 | `TOTP_SECRET` | Optional authenticator app key, asked for at sign-in. `.env.example` shows how to make one. |
 | `BASE_PATH` | Path under the domain. Empty serves from the root. Must match nginx. |
 | `APP_PORT` | Port on 127.0.0.1 (default 8080). |
-| `TRUSTED_HOSTS` | Domains the app answers to. The downloaded PDF prints the site's address, using the domain in your browser (or the first one here, if you are on a local address). |
+| `TRUSTED_HOSTS` | Domains the app answers to. |
+| `SITE_URL` | Public address printed on the downloaded PDF, path included, e.g. `example.com/example`. Empty prints the domain in your browser (or the first of `TRUSTED_HOSTS`, if you are on a local address) followed by `BASE_PATH`. |
 | `ADMIN_USERNAME` | Default `admin`. |
 | `ADMIN_ALLOWED_CIDRS` | Networks that may use the editor. Keep nginx's `allow` list the same. |
 | `COOKIE_SECURE`, `TRUST_PROXY` | Leave `true` in production. |
